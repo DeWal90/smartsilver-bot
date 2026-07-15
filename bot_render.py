@@ -13,17 +13,33 @@ from datetime import datetime, timedelta
 import yfinance as yf
 import requests
 
-# Telegram Notifier
+# ============================================================
+# TELEGRAM NOTIFIER (Token aus Umgebungsvariablen)
+# ============================================================
+
 class TelegramNotifier:
-    """Telegram Notifier für Render.com"""
+    """Telegram Notifier für Render.com - Token aus ENV"""
     
-    BOT_TOKEN = "8970726989:AAFpm6dkj1tV8dFDsCd_OHgXM5oeT_U6z2U"
+    @staticmethod
+    def get_token():
+        """Holt Token aus Umgebungsvariablen"""
+        token = os.environ.get('TELEGRAM_TOKEN')
+        if not token:
+            print("⚠️ TELEGRAM_TOKEN nicht in Umgebungsvariablen gefunden!")
+            print("💡 Bitte in Render Dashboard unter Environment Variables hinzufügen")
+            return None
+        return token
+    
     CHAT_ID = "5471916380"
     
     @staticmethod
     def send_message(text, parse_mode='HTML'):
         try:
-            url = f"https://api.telegram.org/bot{TelegramNotifier.BOT_TOKEN}/sendMessage"
+            token = TelegramNotifier.get_token()
+            if not token:
+                return False
+            
+            url = f"https://api.telegram.org/bot{token}/sendMessage"
             data = {
                 "chat_id": TelegramNotifier.CHAT_ID,
                 "text": text,
@@ -113,8 +129,12 @@ class SmartSilverBot:
         print("Bot wird gestartet (Render.com)...")
         print(f"🕐 {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
         
-        # Telegram Startmeldung
-        TelegramNotifier.send_message("🚀 <b>SmartSilver Bot startet auf Render.com!</b>")
+        # Prüfe Telegram Token
+        token = TelegramNotifier.get_token()
+        if token:
+            TelegramNotifier.send_message("🚀 <b>SmartSilver Bot startet auf Render.com!</b>")
+        else:
+            print("⚠️ Kein Telegram Token gefunden - Nachrichten werden nicht gesendet")
         
         self.running = True
         print("\n✅ SmartSilver läuft auf Render.com...")
